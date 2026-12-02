@@ -1,89 +1,76 @@
-DROP database retailstore1;
+DROP database retailstore;
 
-CREATE DATABASE retailstore1;
+CREATE DATABASE retailstore;
 
-USE  retailstore1;
+USE retailstore;
 
-CREATE TABLE  Customers(
+CREATE TABLE Customers(
 	CustomerID INT PRIMARY KEY,
-    FirstName VARCHAR(50) NOT NULL,
-    LastName VARCHAR(50) NOT NULL,
-	Email VARCHAR(70) UNIQUE NOT NULL,
-	Phone VARCHAR(15)
+    FirstName VARCHAR(50) NOT NULL, 
+    LastName VARCHAR(50) NOT NULL, 
+    Email VARCHAR(50) UNIQUE NOT NULL, 
+    Phone VARCHAR(50) NOT NULL
 );
 
 ALTER TABLE Customers
 MODIFY CustomerID INT NOT NULL AUTO_INCREMENT;
 
 INSERT INTO Customers (FirstName, LastName, Email, Phone)
-VALUES
-('Brian',   'Otieno',    'brian.otieno@email.com',     '0712345678'),
-('Akinyi',  'Wanjiku',   'akinyi.wanjiku@email.com',   '0723456789'),
-('Kevin',   'Mwangi',    'kevin.mwangi@email.com',    '0734567890'),
-('Faith',   'Akinyi',    'faith.akinyi@email.com',    '0745678901'),
-('Dennis',  'Omondi',    'dennis.omondi@email.com',   '0756789012'),
-('Sharon',  'Chebet',    'sharon.chebet@email.com',   '0767890123'),
-('Peter',   'Kiptoo',    'peter.kiptoo@email.com',    '0778901234'),
-('Mercy',   'Njeri',     'mercy.njeri@email.com',     '0789012345'),
-('Samuel',  'Wekesa',    'samuel.wekesa@email.com',   '0790123456'),
-('Cynthia', 'Mutheu',    'cynthia.mutheu@email.com',  '0701234567');
-
+	VALUES
+    ('Brian', 'Otieno', 'brian.otieno@email.com', '0712345678'),
+	('Akinyi',  'Wanjiku', 'akinyi.wanjiku@email.com', '0723456789'),
+	('Kevin',   'Mwangi',  'kevin.mwangi@email.com', '0734567890'),
+	('Faith',   'Akinyi', 'faith.akinyi@email.com', '0745678901'),
+	('Dennis',  'Omondi',  'dennis.omondi@email.com', '0756789012'),
+	('Sharon',  'Chebet',  'sharon.chebet@email.com', '0767890123'),
+	('Peter',   'Kiptoo',  'peter.kiptoo@email.com', '0778901234'),
+	('Mercy',   'Njeri',   'mercy.njeri@email.com', '0789012345'),
+	('Samuel',  'Wekesa',  'samuel.wekesa@email.com', '0790123456'),
+	('Cynthia', 'Mutheu',  'cynthia.mutheu@email.com', '0701234567');
+    
 SELECT * FROM Customers;
 
-# Making changes to the structure
 ALTER TABLE Customers
 MODIFY Phone VARCHAR(20);
 
-DESCRIBE Customers;
-
-ALTER TABLE Customers
-ADD Status VARCHAR(20) DEFAULT 'Active';
-
-ALTER TABLE Customers
-DROP COLUMN Status;
-
 CREATE TABLE Products(
 	ProductID INT PRIMARY KEY,
-    ProductName VARCHAR(100) NOT NULL,
-	Category VARCHAR(50) NOT NULL,
-	Price DECIMAL (10, 2) CHECK (Price >= 0),
-	Stock INT NOT NULL CHECK (Stock >= 0)
+	ProductName VARCHAR(100) NOT NULL,
+    Category VARCHAR(50) NOT NULL,
+    Price DECIMAL (10, 2) CHECK (Price >= 0),
+    Stock INT NOT NULL Check (Stock >= 0)
 );
 
-INSERT INTO Products(ProductID, ProductName, Category, Price, Stock)
+ALTER TABLE Products
+MODIFY ProductID INT NOT NULL AUTO_INCREMENT;
+
+INSERT INTO Products (ProductName, Category, Price, Stock)
 VALUES
-(1, 'Laptop',        'Electronics', 1189.99, 8),
-(2, 'Smartphone',    'Electronics', 799.50, 30),
-(3, 'Headphones',    'Accessories', 145.75, 45),
-(4, 'Desk Chair',    'Furniture',   215.20, 12),
-(5, 'Notebook',      'Stationery',  3.25,   120),
-(6, 'Pen',           'Stationery',  1.15,   600),
-(7, 'Backpack',      'Accessories', 62.40,  35),
-(8, 'Monitor',       'Electronics', 310.99, 18),
-(9, 'Coffee Mug',    'Kitchen',     11.80,  80),
-(10,'Table Lamp',    'Furniture',   47.25,  25),
-(11,'Dish Washer',   'Kitchen',     220.00, 15);
+('Laptop', 'Electronics', 1189.99, 8),
+('Smartphone', 'Electronics', 799.50, 30),
+('Headphones', 'Accessories', 145.75, 45),
+('Desk Chair', 'Furniture',   215.20, 12),
+('Notebook', 'Stationery',  3.25,   120),
+('Pen', 'Stationery',  1.15,   600),
+('Backpack', 'Accessories', 62.40,  35),
+('Monitor', 'Electronics', 310.99, 18),
+('Coffee Mug', 'Kitchen', 11.80,  80),
+('Table Lamp', 'Furniture', 47.25,  25),
+('Dish Washer','Kitchen',  220.00, 15);
 
 SELECT * FROM Products;
 
-ALTER TABLE Products
-MODIFY ProductID INT auto_increment;
-
-ALTER TABLE Products
-ADD CreatedAT DATETIME NOT NULL DEFAULT current_timestamp;
-
-DESCRIBE Products;
-
 CREATE TABLE Orders(
-	OrderID INT PRIMARY KEY auto_increment,
+	OrderID INT PRIMARY KEY AUTO_INCREMENT,
     CustomerID INT NOT NULL,
-	OrderDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	Status VARCHAR(20) DEFAULT 'Pending',
-	
-    FOREIGN KEY (CustomerID)
-		REFERENCES Customers(CustomerID)
-        ON DELETE CASCADE
+    OrderDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    Status VARCHAR(20) DEFAULT 'Pending',
+    
+    FOREIGN KEY (CustomerID) REFERENCES Customers(CustomerID)
+    ON DELETE CASCADE
 );
+
+SELECT * FROM Orders;
 
 INSERT INTO Orders(CustomerID, Status)
 VALUES
@@ -97,22 +84,33 @@ VALUES
 (9, 'Pending'),
 (10, 'Completed');
 
-SELECT * FROM Orders;
+# Insert more orders with different dates
+INSERT INTO Orders (CustomerID, OrderDate, Status)
+VALUES
+(1, '2026-01-05 09:30:00', 'Completed'),
+(2, '2026-01-15 14:20:00', 'Shipped'),
+(3, '2026-02-03 10:15:00', 'Completed'),
+(4, '2026-02-18 16:45:00', 'Pending'),
+(5, '2026-03-10 11:00:00', 'Completed'),
+(6, '2026-03-22 13:30:00', 'Cancelled'),
+(7, '2026-04-08 08:45:00', 'Shipped'),
+(8, '2026-04-19 15:10:00', 'Completed'),
+(9, '2026-05-12 12:00:00', 'Pending'),
+(10, '2026-05-25 17:20:00', 'Completed'),
+(1, '2026-06-05 10:30:00', 'Shipped');
 
 CREATE TABLE OrderDetails (
 	OrderDetailID INT PRIMARY KEY AUTO_INCREMENT,
-	OrderID INT NOT NULL,
-	ProductID INT NOT NULL,	
+    OrderID INT NOT NULL,
+	ProductID INT NOT NULL,
 	Quantity INT NOT NULL CHECK (Quantity > 0),
-	UnitPrice DECIMAL(10, 2) NOT NULL CHECK (UnitPrice >= 0 ),
-	
-    FOREIGN KEY (OrderID)
-		REFERENCES Orders(OrderID)
-        ON DELETE CASCADE,
-        
-	FOREIGN KEY (ProductID)
-		REFERENCES Products(ProductID)
-        ON DELETE CASCADE
+	UnitPrice DECIMAL(10, 2) NOT NULL CHECK (UnitPrice >= 0),
+  
+	FOREIGN KEY (OrderID) REFERENCES Orders(OrderID)
+    ON DELETE CASCADE,
+    
+	FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
+    ON DELETE CASCADE
 );
 
 INSERT INTO OrderDetails (OrderID, ProductID, Quantity, UnitPrice)
@@ -152,10 +150,199 @@ VALUES
 -- Order 9 (very small budget order)
 (9, 9, 2, 11.80);
 
+# Insert corresponding order details
+INSERT INTO OrderDetails (OrderID, ProductID, Quantity, UnitPrice)
+VALUES
+-- Order 10: Customer 1
+(10, 2, 1, 799.50),
+(10, 3, 2, 145.75),
+
+-- Order 11: Customer 2
+(11, 5, 10, 3.25),
+(11, 6, 20, 1.15),
+
+-- Order 12: Customer 3
+(12, 1, 1, 1189.99),
+(12, 8, 2, 310.99),
+
+-- Order 13: Customer 4
+(13, 9, 3, 11.80),
+(13, 10, 1, 47.25),
+
+-- Order 14: Customer 5
+(14, 4, 2, 215.20),
+(14, 7, 1, 62.40),
+
+-- Order 15: Customer 6
+(15, 6, 50, 1.15),
+
+-- Order 16: Customer 7
+(16, 1, 1, 1189.99),
+(16, 3, 1, 145.75),
+
+-- Order 17: Customer 8
+(17, 2, 2, 799.50),
+(17, 8, 1, 310.99),
+
+-- Order 18: Customer 9
+(18, 5, 15, 3.25),
+(18, 6, 30, 1.15),
+
+-- Order 19: Customer 10
+(19, 4, 1, 215.20),
+(19, 10, 2, 47.25),
+
+-- Order 20: Customer 1
+(20, 1, 1, 1189.99),
+(20, 7, 2, 62.40);
+
+SELECT * FROM Customers;
+SELECT * FROM Products;
+SELECT * FROM Orders;
+SELECT * FROM OrderDetails;
+
+SELECT FirstName, LastName FROM Customers;
+
+SELECT * FROM Customers
+WHERE Email = 'brian.otieno@email.com';
+
+# Find the products that cost more than 150
+SELECT * FROM Products
+WHERE Price > 150;
+
+# Show the products that cost more than 500 and the stock is less than 20
+SELECT * FROM Products
+WHERE Price > 500 AND  Stock < 20;
+
+# Show the products in the electronics category and cost more than 500 or the stock is less than 20
+SELECT * FROM Products
+WHERE (Category = 'Electronics' AND Price > 500)  OR Stock < 20;
+
+# Order BY CLAUSE
+-- Sorting the products by the price
+SELECT * FROM Products
+ORDER BY Price ASC;
+
+# Limiting the rows
+-- Show the most expensive products
+SELECT * FROM Products
+ORDER BY Price DESC
+LIMIT 2;
+
+# Using DISTINCT
+-- List all the unique product categories
+SELECT DISTINCT Category FROM Products;
+
+# Using Update 
+UPDATE Customers
+SET Phone = '0720000000'
+WHERE CustomerID = 1;
+
+SELECT * FROM Customers
+WHERE CustomerID = 1;
+
+# We want to increase the price of all electronics by 10%
+UPDATE Products
+SET Price = Price * 1.10
+WHERE Category = 'Electronics';
+
+# Temporaririly disable safe mode
+SET SQL_SAFE_UPDATES = 1;
+
+SELECT * FROM Products;
+
+# SQL Aggregate Functions
+-- Total Number of Customers 
+SELECT COUNT(*) AS TotalCustomers FROM Customers;
 
 SELECT * FROM OrderDetails;
 
-# Selecting specific columns
-# only the names and the emails
+# Total value of all the orders
+SELECT SUM(Quantity * UnitPrice) AS TotalSales FROM OrderDetails;
 
-SELECT FirstName, LastName, Email FROM Customers;
+SELECT * FROM Products;
+# Average price of the products
+SELECT AVG(Price) AS AveragePrice FROM Products;
+
+# Find the cheapest product and the most expensive product
+SELECT MIN(Price) AS CheapestPrice, MAX(Price) AS MostExpensiveProduct
+FROM Products;
+
+SELECT * FROM Orders;
+
+# Using Joins
+# Inner Join
+-- Let's find all orders along with the customers
+SELECT
+	c.CustomerID,
+    c.FirstName,
+    c.LastName,
+    o.OrderID,
+    o.OrderDate,
+    o.Status
+FROM Customers c
+INNER JOIN Orders o
+ON c.CustomerID = o.CustomerID;
+
+# Orders + OrderDetails
+# Retrieve OrderID, OrderDate, ProductID, Quantity, UnitPrice
+
+# Full Sales view (Orders + Products)
+# Retrieve OrderID, ProductName, Category, Quantity, UnitPrice, SubTotal 
+
+SELECT * FROM Customers;
+INSERT INTO Customers (FirstName, LastName, Email, Phone)
+	VALUES
+    ('Melody', 'Bonareri', 'melody.bonareri@email.com', '0710345678'),
+	('Mark',  'Mwangi', 'mark.mwangi@email.com', '0723456769');
+    
+# Combine Products and OrderDetails
+# Retrieve ProductID, ProductName, Quantity
+
+# Using Group BY
+
+# Counting records in each group
+SELECT Category,
+	COUNT(*) AS TotalProducts
+FROM Products
+GROUP BY Category;
+
+# Calculate the total stock per category
+SELECT Category,
+	SUM(Stock) AS TotalStock
+FROM Products
+GROUP BY Category;
+
+# getting the avg price 
+SELECT Category,
+	AVG(Price) AS AveragePrice
+FROM Products
+GROUP BY Category;
+
+
+# Identify product categories having more than 2 products
+SELECT Category,
+	COUNT(*) AS TotalProducts
+FROM Products
+GROUP BY Category
+HAVING COUNT(*) > 2;
+
+# Calculate the avg product price for each category , but we only want to consider products whose prices are above 1000
+# Using WHERE - filter the individual products before calculating the average
+SELECT
+	Category,
+	AVG(Price) AS AveragePrice
+FROM products
+WHERE Price > 1000
+GROUP BY Category;
+
+# Display only categories whose average product price is above 1000
+# Using Having- filtering based on the aggregated rersults
+SELECT 
+	Category,
+	AVG(Price) AS AveragePrice
+FROM products
+GROUP BY Category
+HAVING AVG(Price) > 500;
+	
+

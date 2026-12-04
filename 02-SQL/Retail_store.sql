@@ -345,4 +345,115 @@ FROM products
 GROUP BY Category
 HAVING AVG(Price) > 500;
 	
+# Using CASE WHEN
+-- Classify:
+-- 1. Products with fewer than 10 units as 'Low Stock'
+-- 2. Products with between 10 and 50 units as 'Moderate Stock'
+-- 3. Products with more than 50 units as 'Sufficient Stock'
 
+SELECT 
+	ProductName, Stock,
+    CASE
+		WHEN Stock < 10 THEN 'Low Stock'
+        WHEN Stock <= 50 THEN 'Moderate Stock'
+        ELSE 'Sufficient Stock'
+	END AS StockStatus
+FROM Products;
+
+
+# Classify: the category products based on the prices
+-- Below 100 : budget
+-- Between 100 and 500: Standard
+-- Between 500 and 1000: Premium
+-- Above 1000 : Luxury
+
+# Identify products are both expensive and have a low stock 
+SELECT 
+	ProductName, Price, Stock,
+    CASE
+		WHEN Price > 1000 AND Stock < 10
+			THEN 'High Priority Restock'
+		ELSE 'Normal'
+	END AS InventoryAlert
+FROM Products;
+
+# Using CASE WHEN WITH Aggregate Functions
+-- We want to know how many products are classified as low stock stock and suffficient stock
+SELECT 
+	COUNT(
+		CASE
+			WHEN Stock < 10 THEN 1
+        END
+    ) AS LowStockProducts,
+    
+    COUNT(
+       CASE
+		  WHEN Stock >= 10 THEN 1
+		END 
+    ) AS OtherProducts
+FROM products;      
+
+
+# Using CASE WHEN With JOINS 
+-- We want to retrieve customer orders and classify each order according to its status
+SELECT 
+		c.CustomerID,
+        c.FirstName,
+        c.LastName,
+        o.OrderID,
+        o.Status,
+        CASE
+			WHEN o.Status = 'Completed' THEN 'Successfully Processed'
+            WHEN o.Status = 'Pending' THEN 'Awaiting Processing'
+            WHEN o.Status = 'Cancelled' THEN 'Not Processed'
+			ELSE 'Other Status'
+        END AS OrderCategory
+FROM Customers AS c
+JOIN Orders AS o
+ON c.CustomerID = o.CustomerID;
+
+# Using combined Queries
+-- Identify customers who have spent more than 1000 and sort the results from highest spender to the lowest
+SELECT 
+	c.CustomerID,
+    c.FirstName,
+    c.LastName,
+	SUM(od.Quantity * od.UnitPrice) AS TotalSpent
+FROM Customers AS c
+JOIN Orders AS o
+ON c.CustomerID = o.CustomerID
+JOIN OrderDetails AS od
+ON o.OrderID = od.OrderID
+GROUP BY 
+	c.CustomerID,
+    c.FirstName,
+    c.LastName
+HAVING SUM(od.Quantity * od.UnitPrice) > 1000
+ORDER BY TotalSpent DESC;
+
+# Combining CASE WHEN With Aggregate Functions
+-- View distribution of products according to their stock levels
+-- Classify:
+-- 1. Products with fewer than 10 units as 'Low Stock'
+-- 2. Products with between 10 and 50 units as 'Moderate Stock'
+-- 3. Products with more than 50 units as 'Sufficient Stock'
+# We want to know how many products fall in each category
+	
+# Using CTEs
+-- Retrieve all products with a stock level greater than 20
+WITH AvailableProducts AS(
+SELECT 
+	ProductName, Stock
+    FROM Products
+    WHERE Stock > 50
+)
+SELECT * FROM AvailableProducts;
+
+-- Identify how many orders each customer placed
+WITH CustomerOrders AS (
+SELECT 
+	CustomerID,
+    COUNT(OrderID) AS TotalOrders
+FROM Orders
+GROUP BY CustomerID)
+SELECT * FROM CustomerOrders;
